@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Transition Planner - Organic Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Organic Transition Planner</h1>
+    <p>Your personalized transition roadmap</p>
+</div>
+
+<div class="container">
+    {% if readiness_assessment %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h4><i class="fas fa-percentage"></i> Organic Readiness Score</h4>
+                    <div class="score-badge score-high" style="font-size: 2rem; padding: 20px;">
+                        {{ readiness_assessment.organic_readiness_score|floatformat:2 }}%
+                    </div>
+                    <p class="text-muted mt-3">
+                        Fertilizer Usage: <strong>{{ readiness_assessment.chemical_fertilizer_usage }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <h3 class="mb-4"><i class="fas fa-map"></i> Your Transition Plan</h3>
+            
+            {% if transition_plan %}
+                {% for stage in transition_plan %}
+                <div class="stage-card">
+                    <div class="stage-title">
+                        <i class="fas fa-check-circle"></i> {{ stage.stage }}
+                    </div>
+                    <p><strong>Duration:</strong> {{ stage.duration }}</p>
+                    <p><strong>Activities:</strong></p>
+                    <ul>
+                        {% for activity in stage.activities %}
+                        <li>{{ activity }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="alert alert-warning">No transition plan available. Please complete readiness assessment.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12 text-center">
+            <a href="{% url 'recommendations' %}" class="btn btn-primary">
+                <i class="fas fa-seedling"></i> View Crop Recommendations
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        <strong>No readiness assessment found.</strong> Please complete the readiness assessment first.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Crop Recommendations - Organic Farming Assistant{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Recommended Crops</h1>
+    <p>Based on your soil analysis and conditions</p>
+</div>
+
+<div class="container">
+    {% if crop_recommendation %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-leaf"></i> Cost Estimation</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h3 class="text-success">₹{{ crop_recommendation.estimated_cost|floatformat:2 }}</h3>
+                    <p class="text-muted">Estimated transition cost including compost, vermicompost, and biofertilizers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-medal"></i> Top Recommendation</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-success mb-3">{{ crop_recommendation.recommended_crop_1 }}</h2>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" style="width: {{ crop_recommendation.confidence_1 }}%"></div>
+                    </div>
+                    <p><strong>Confidence:</strong> {{ crop_recommendation.confidence_1|floatformat:2 }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-star"></i> 2nd Recommendation</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="mb-3">{{ crop_recommendation.recommended_crop_2 }}</h2>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-info" style="width: {{ crop_recommendation.confidence_2 }}%"></div>
+                    </div>
+                    <p><strong>Confidence:</strong> {{ crop_recommendation.confidence_2|floatformat:2 }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-heart"></i> 3rd Recommendation</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="mb-3">{{ crop_recommendation.recommended_crop_3 }}</h2>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-warning" style="width: {{ crop_recommendation.confidence_3 }}%"></div>
+                    </div>
+                    <p><strong>Confidence:</strong> {{ crop_recommendation.confidence_3|floatformat:2 }}%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-flask"></i> Soil Parameters Used</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Soil pH:</strong> {{ soil_record.soil_ph }}</p>
+                            <p><strong>Nitrogen:</strong> {{ soil_record.nitrogen }} mg/kg</p>
+                            <p><strong>Phosphorus:</strong> {{ soil_record.phosphorus }} mg/kg</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Potassium:</strong> {{ soil_record.potassium }} mg/kg</p>
+                            <p><strong>Organic Carbon:</strong> {{ soil_record.organic_carbon }}%</p>
+                            <p><strong>Health Score:</strong> {{ soil_record.soil_health_score|floatformat:2 }}/100</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12 text-center">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        <strong>No recommendations available yet.</strong> Please complete soil analysis first.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
