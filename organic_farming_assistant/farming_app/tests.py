@@ -101,6 +101,70 @@ class MultilingualFeatureTests(TestCase):
         self.assertEqual(stored_recommendation.recommended_crop_1, 'Groundnut')
         self.assertEqual(self.readiness.transition_stages[0]['activities'][0], 'Begin crop rotation planning')
 
+    def test_language_switching_across_every_existing_page(self):
+        public_pages = {
+            '/': {
+                'en': 'Organic Farming Assistant',
+                'te': 'సేంద్రియ వ్యవసాయ సహాయకుడు',
+                'hi': 'जैविक खेती सहायक',
+            },
+            '/login/': {
+                'en': 'Username',
+                'te': 'వినియోగదారు పేరు',
+                'hi': 'उपयोगकर्ता नाम',
+            },
+            '/register/': {
+                'en': 'Confirm Password',
+                'te': 'పాస్‌వర్డ్‌ను నిర్ధారించండి',
+                'hi': 'पासवर्ड की पुष्टि करें',
+            },
+        }
+        protected_pages = {
+            '/dashboard/': {
+                'en': 'Soil Health',
+                'te': 'నేల ఆరోగ్యం',
+                'hi': 'मिट्टी का स्वास्थ्य',
+            },
+            '/soil-analysis/': {
+                'en': 'Soil Test Form',
+                'te': 'నేల పరీక్ష ఫారం',
+                'hi': 'मिट्टी जाँच फ़ॉर्म',
+            },
+            '/readiness/': {
+                'en': 'Fertilizer Usage Assessment',
+                'te': 'ఎరువుల వినియోగ అంచనా',
+                'hi': 'उर्वरक उपयोग का आकलन',
+            },
+            '/planner/': {
+                'en': 'Your Transition Plan',
+                'te': 'మీ మార్పు ప్రణాళిక',
+                'hi': 'आपकी बदलाव योजना',
+            },
+            '/recommendations/': {
+                'en': 'Recommended Crops',
+                'te': 'సిఫార్సు చేసిన పంటలు',
+                'hi': 'सुझाई गई फसलें',
+            },
+        }
+
+        for language in SUPPORTED_LANGUAGES:
+            with self.subTest(language=language):
+                self.select_language(language, '/')
+                for path, phrases in public_pages.items():
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200, path)
+                    self.assertContains(response, f'<html lang="{language}">', html=False)
+                    self.assertContains(response, phrases[language])
+
+                self.client.force_login(self.user)
+                for path, phrases in protected_pages.items():
+                    response = self.client.get(path)
+                    self.assertEqual(response.status_code, 200, path)
+                    self.assertContains(response, f'<html lang="{language}">', html=False)
+                    self.assertContains(response, phrases[language])
+
+                self.client.logout()
+
     def test_language_persists_through_registration_and_login(self):
         self.select_language('te', '/register/')
         registration = self.client.post('/register/', {
