@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load i18n_tags %}
 
-{% block title %}Dashboard - Organic Farming Assistant{% endblock %}
+{% block title %}{% tr "Dashboard - Organic Farming Assistant" %}{% endblock %}
 
 {% block content %}
 <div class="hero-section">
-    <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
-    <p>Your Organic Farming Transition Dashboard</p>
+    <h1>{% tr "Welcome, {name}!" name=user.first_name|default:user.username %}</h1>
+    <p>{% tr "Your Organic Farming Transition Dashboard" %}</p>
 </div>
 
 <div class="container">
@@ -13,15 +14,15 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-flask"></i> Soil Health</h5>
+                    <h5 class="card-title"><i class="fas fa-flask"></i> {% tr "Soil Health" %}</h5>
                     {% if latest_soil %}
                         <div class="score-badge score-high">
                             {{ latest_soil.soil_health_score|floatformat:2 }}/100
                         </div>
-                        <p class="text-muted mt-2">Last analyzed: {{ latest_soil.created_at|date:"M d, Y" }}</p>
+                        <p class="text-muted mt-2">{% tr "Last analyzed:" %} {{ latest_soil.created_at|date:"M d, Y" }}</p>
                     {% else %}
-                        <p class="text-muted">No data yet</p>
-                        <a href="{% url 'soil_analysis' %}" class="btn btn-primary btn-sm">Analyze Now</a>
+                        <p class="text-muted">{% tr "No data yet" %}</p>
+                        <a href="{% url 'soil_analysis' %}" class="btn btn-primary btn-sm">{% tr "Analyze Now" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -30,15 +31,15 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-tasks"></i> Organic Readiness</h5>
+                    <h5 class="card-title"><i class="fas fa-tasks"></i> {% tr "Organic Readiness" %}</h5>
                     {% if latest_readiness %}
                         <div class="score-badge score-high">
                             {{ latest_readiness.organic_readiness_score|floatformat:2 }}%
                         </div>
-                        <p class="text-muted mt-2">Last updated: {{ latest_readiness.created_at|date:"M d, Y" }}</p>
+                        <p class="text-muted mt-2">{% tr "Last updated:" %} {{ latest_readiness.created_at|date:"M d, Y" }}</p>
                     {% else %}
-                        <p class="text-muted">No data yet</p>
-                        <a href="{% url 'readiness' %}" class="btn btn-primary btn-sm">Assess Now</a>
+                        <p class="text-muted">{% tr "No data yet" %}</p>
+                        <a href="{% url 'readiness' %}" class="btn btn-primary btn-sm">{% tr "Assess Now" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -47,13 +48,13 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-seedling"></i> Crop Recommendation</h5>
+                    <h5 class="card-title"><i class="fas fa-seedling"></i> {% tr "Crop Recommendation" %}</h5>
                     {% if latest_crop %}
-                        <h6 class="mt-3">{{ latest_crop.recommended_crop_1 }}</h6>
-                        <p class="text-muted">Cost: ₹{{ latest_crop.estimated_cost|floatformat:2 }}</p>
+                        <h6 class="mt-3">{{ latest_crop.recommended_crop_1|translate:request }}</h6>
+                        <p class="text-muted">{% tr "Cost:" %} ₹{{ latest_crop.estimated_cost|floatformat:2 }}</p>
                     {% else %}
-                        <p class="text-muted">No data yet</p>
-                        <a href="{% url 'recommendations' %}" class="btn btn-primary btn-sm">Get Recommendations</a>
+                        <p class="text-muted">{% tr "No data yet" %}</p>
+                        <a href="{% url 'recommendations' %}" class="btn btn-primary btn-sm">{% tr "Get Recommendations" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -64,16 +65,16 @@
 
     <div class="row">
         <div class="col-md-6">
-            <h5 class="mb-3"><i class="fas fa-flask"></i> Recent Soil Records</h5>
+            <h5 class="mb-3"><i class="fas fa-flask"></i> {% tr "Recent Soil Records" %}</h5>
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
                         <tr>
-                            <th>pH</th>
-                            <th>N (mg/kg)</th>
-                            <th>P (mg/kg)</th>
-                            <th>K (mg/kg)</th>
-                            <th>Score</th>
+                            <th>{% tr "Soil pH (0-14)" %}</th>
+                            <th>{% tr "Nitrogen (mg/kg)" %}</th>
+                            <th>{% tr "Phosphorus (mg/kg)" %}</th>
+                            <th>{% tr "Potassium (mg/kg)" %}</th>
+                            <th>{% tr "Score" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,7 +92,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="5" class="text-center text-muted">No records yet</td>
+                                <td colspan="5" class="text-center text-muted">{% tr "No records yet" %}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -100,21 +101,21 @@
         </div>
 
         <div class="col-md-6">
-            <h5 class="mb-3"><i class="fas fa-tasks"></i> Recent Assessments</h5>
+            <h5 class="mb-3"><i class="fas fa-tasks"></i> {% tr "Recent Assessments" %}</h5>
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Fertilizer Usage</th>
-                            <th>Readiness Score</th>
+                            <th>{% tr "Date" %}</th>
+                            <th>{% tr "Fertilizer Usage" %}</th>
+                            <th>{% tr "Readiness Score" %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for assessment in readiness_assessments|slice:":5" %}
                             <tr>
                                 <td>{{ assessment.created_at|date:"M d, Y" }}</td>
-                                <td>{{ assessment.chemical_fertilizer_usage }}</td>
+                                <td>{{ assessment.chemical_fertilizer_usage|translate:request }}</td>
                                 <td>
                                     <span class="badge bg-success">
                                         {{ assessment.organic_readiness_score|floatformat:1 }}%
@@ -123,7 +124,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="3" class="text-center text-muted">No assessments yet</td>
+                                <td colspan="3" class="text-center text-muted">{% tr "No assessments yet" %}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -134,10 +135,10 @@
 
     <div class="mt-5 text-center">
         <a href="{% url 'soil_analysis' %}" class="btn btn-primary me-2">
-            <i class="fas fa-flask"></i> New Soil Analysis
+            <i class="fas fa-flask"></i> {% tr "New Soil Analysis" %}
         </a>
         <a href="{% url 'recommendations' %}" class="btn btn-primary">
-            <i class="fas fa-seedling"></i> View All Crops
+            <i class="fas fa-seedling"></i> {% tr "View All Crops" %}
         </a>
     </div>
 </div>

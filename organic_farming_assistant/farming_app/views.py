@@ -5,15 +5,97 @@ from django.contrib import messages
 from django.http import JsonResponse
 import pickle
 import os
+import logging
 from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils import translation
+from django.views.decorators.http import require_POST
 
 from .models import UserProfile, SoilRecord, ReadinessAssessment, CropRecommendation
 from .forms import UserRegistrationForm, UserLoginForm, UserProfileForm, SoilAnalysisForm, ReadinessAssessmentForm
 from .utils import calculate_soil_health_score, calculate_organic_readiness_score, get_transition_plan, get_cost_estimation
+from .i18n import SUPPORTED_LANGUAGES, translate_message, translate_text
+
+logger = logging.getLogger(__name__)
+
+FORM_FIELD_LABELS = {
+    'username': 'Username',
+    'email': 'Email',
+    'password': 'Password',
+    'password1': 'Password',
+    'password2': 'Password confirmation',
+    'soil_ph': 'Soil pH (0-14)',
+    'nitrogen': 'Nitrogen (mg/kg)',
+    'phosphorus': 'Phosphorus (mg/kg)',
+    'potassium': 'Potassium (mg/kg)',
+    'organic_carbon': 'Organic Carbon (%)',
+    'chemical_fertilizer_usage': 'Current Chemical Fertilizer Usage',
+}
+
+
+def add_form_errors(request, form):
+    with translation.override('en'):
+        form_errors = {
+            field_name: list(errors)
+            for field_name, errors in form.errors.items()
+        }
+
+    for field_name, errors in form_errors.items():
+        field = form.fields.get(field_name)
+        label = FORM_FIELD_LABELS.get(field_name, field.label if field else field_name)
+        translated_label = translate_text(request, label)
+        for error in errors:
+            error_text = str(error)
+            choice_prefix = 'Select a valid choice. '
+            choice_suffix = ' is not one of the available choices.'
+            if error_text.startswith(choice_prefix) and error_text.endswith(choice_suffix):
+                choice = error_text[len(choice_prefix):-len(choice_suffix)]
+                translated_error = translate_message(
+                    request,
+                    'Select a valid choice. {value} is not one of the available choices.',
+                    value=choice,
+                )
+            else:
+                translated_error = translate_text(request, error_text)
+            messages.error(request, f'{translated_label}: {translated_error}')
+
+
+def is_form_valid(form):
+    with translation.override('en'):
+        return form.is_valid()
+
 
 def home(request):
     """Home page view"""
     return render(request, 'base.html')
+
+@require_POST
+def set_language(request):
+    """Persist a supported language for this browser and current session."""
+    language = request.POST.get('language')
+    next_url = request.POST.get('next', '')
+    if not url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = '/'
+
+    response = redirect(next_url)
+    if language not in SUPPORTED_LANGUAGES:
+        messages.error(request, translate_text(request, 'A valid language must be selected.'))
+        return response
+
+    request.session['language'] = language
+    response.set_cookie(
+        'preferred_language',
+        language,
+        max_age=60 * 60 * 24 * 365,
+        httponly=True,
+        secure=request.is_secure(),
+        samesite='Lax',
+    )
+    return response
 
 def register(request):
     """User registration view"""
@@ -22,15 +104,13 @@ def register(request):
     
     if request.method == 'POST':
         form = UserRegistrationForm(request.POST)
-        if form.is_valid():
+        if is_form_valid(form):
             user = form.save()
             UserProfile.objects.create(user=user, farm_size=0, state="")
-            messages.success(request, 'Account created successfully! Please login.')
+            messages.success(request, translate_text(request, 'Account created successfully! Please login.'))
             return redirect('login')
         else:
-            for field, errors in form.errors.items():
-                for error in errors:
-                    messages.error(request, f"{field}: {error}")
+            add_form_errors(request, form)
     else:
         form = UserRegistrationForm()
     
@@ -43,17 +123,19 @@ def login_view(request):
     
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
-        if form.is_valid():
+        if is_form_valid(form):
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
             user = authenticate(request, username=username, password=password)
             
             if user is not None:
                 login(request, user)
-                messages.success(request, f'Welcome back, {username}!')
+                messages.success(request, translate_message(request, 'Welcome back, {username}!', username=username))
                 return redirect('dashboard')
             else:
-                messages.error(request, 'Invalid username or password.')
+                messages.error(request, translate_text(request, 'Invalid username or password.'))
+        else:
+            add_form_errors(request, form)
     else:
         form = UserLoginForm()
     
@@ -62,7 +144,7 @@ def login_view(request):
 def logout_view(request):
     """User logout view"""
     logout(request)
-    messages.success(request, 'You have been logged out successfully.')
+    messages.success(request, translate_text(request, 'You have been logged out successfully.'))
     return redirect('login')
 
 @login_required(login_url='login')
@@ -98,7 +180,7 @@ def soil_analysis(request):
     """Soil analysis form view"""
     if request.method == 'POST':
         form = SoilAnalysisForm(request.POST)
-        if form.is_valid():
+        if is_form_valid(form):
             soil_record = form.save(commit=False)
             soil_record.user = request.user
             
@@ -112,8 +194,13 @@ def soil_analysis(request):
             soil_record.soil_health_score = soil_health_score
             soil_record.save()
             
-            messages.success(request, f'Soil analysis completed! Health Score: {soil_health_score:.2f}/100')
+            messages.success(request, translate_message(
+                request,
+                'Soil analysis completed! Health Score: {score}/100',
+                score=f'{soil_health_score:.2f}',
+            ))
             return redirect('readiness')
+        add_form_errors(request, form)
     else:
         form = SoilAnalysisForm()
     
@@ -130,7 +217,7 @@ def readiness_assessment(request):
     
     if request.method == 'POST':
         form = ReadinessAssessmentForm(request.POST)
-        if form.is_valid():
+        if is_form_valid(form):
             readiness = form.save(commit=False)
             readiness.user = request.user
             readiness.soil_record = latest_soil
@@ -145,8 +232,13 @@ def readiness_assessment(request):
             readiness.transition_stages = transition_stages
             readiness.save()
             
-            messages.success(request, f'Readiness Assessment completed! Readiness Score: {organic_readiness_score:.2f}%')
+            messages.success(request, translate_message(
+                request,
+                'Readiness Assessment completed! Readiness Score: {score}%',
+                score=f'{organic_readiness_score:.2f}',
+            ))
             return redirect('planner')
+        add_form_errors(request, form)
     else:
         form = ReadinessAssessmentForm()
     
@@ -201,8 +293,12 @@ def crop_recommendations(request):
                 estimated_cost=estimated_cost,
             )
     
-    except Exception as e:
-        messages.error(request, f'Error loading recommendations: {str(e)}')
+    except Exception:
+        logger.exception('Error loading crop recommendations')
+        messages.error(request, translate_text(
+            request,
+            'Unable to load crop recommendations. Please try again later.',
+        ))
         crop_rec = None
     
     context = {

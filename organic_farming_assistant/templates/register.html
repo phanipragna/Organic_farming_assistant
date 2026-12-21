@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n_tags %}
 
-{% block title %}Register - Organic Farming Assistant{% endblock %}
+{% block title %}{% tr "Register - Organic Farming Assistant" %}{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -8,35 +9,35 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="mb-0"><i class="fas fa-user-plus"></i> Register</h4>
+                    <h4 class="mb-0"><i class="fas fa-user-plus"></i> {% tr "Register" %}</h4>
                 </div>
                 <div class="card-body">
                     <form method="POST">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <label for="id_username" class="form-label">Username</label>
+                            <label for="id_username" class="form-label">{% tr "Username" %}</label>
                             <input type="text" class="form-control" id="id_username" name="username" required>
                         </div>
                         <div class="mb-3">
-                            <label for="id_email" class="form-label">Email</label>
+                            <label for="id_email" class="form-label">{% tr "Email" %}</label>
                             <input type="email" class="form-control" id="id_email" name="email" required>
                         </div>
                         <div class="mb-3">
-                            <label for="id_password1" class="form-label">Password</label>
+                            <label for="id_password1" class="form-label">{% tr "Password" %}</label>
                             <input type="password" class="form-control" id="id_password1" name="password1" required>
                         </div>
                         <div class="mb-3">
-                            <label for="id_password2" class="form-label">Confirm Password</label>
+                            <label for="id_password2" class="form-label">{% tr "Confirm Password" %}</label>
                             <input type="password" class="form-control" id="id_password2" name="password2" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-user-plus"></i> Register
+                            <i class="fas fa-user-plus"></i> {% tr "Register" %}
                         </button>
                     </form>
                     <hr>
                     <p class="text-center">
-                        Already have an account? 
-                        <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
+                        {% tr "Already have an account?" %}
+                        <a href="{% url 'login' %}" class="text-decoration-none">{% tr "Login here" %}</a>
                     </p>
                 </div>
             </div>
