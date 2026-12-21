@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n_tags %}
 
-{% block title %}Login - Organic Farming Assistant{% endblock %}
+{% block title %}{% tr "Login - Organic Farming Assistant" %}{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -8,27 +9,27 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="mb-0"><i class="fas fa-sign-in-alt"></i> Login</h4>
+                    <h4 class="mb-0"><i class="fas fa-sign-in-alt"></i> {% tr "Login" %}</h4>
                 </div>
                 <div class="card-body">
                     <form method="POST">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <label for="id_username" class="form-label">Username</label>
+                            <label for="id_username" class="form-label">{% tr "Username" %}</label>
                             <input type="text" class="form-control" id="id_username" name="username" required>
                         </div>
                         <div class="mb-3">
-                            <label for="id_password" class="form-label">Password</label>
+                            <label for="id_password" class="form-label">{% tr "Password" %}</label>
                             <input type="password" class="form-control" id="id_password" name="password" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-sign-in-alt"></i> Login
+                            <i class="fas fa-sign-in-alt"></i> {% tr "Login" %}
                         </button>
                     </form>
                     <hr>
                     <p class="text-center">
-                        Don't have an account? 
-                        <a href="{% url 'register' %}" class="text-decoration-none">Register here</a>
+                        {% tr "Don't have an account?" %}
+                        <a href="{% url 'register' %}" class="text-decoration-none">{% tr "Register here" %}</a>
                     </p>
                 </div>
             </div>

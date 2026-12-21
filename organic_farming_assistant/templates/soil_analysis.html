@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load i18n_tags %}
 
-{% block title %}Soil Analysis - Organic Farming Assistant{% endblock %}
+{% block title %}{% tr "Soil Analysis - Organic Farming Assistant" %}{% endblock %}
 
 {% block content %}
 <div class="hero-section">
-    <h1>Soil Analysis</h1>
-    <p>Enter your soil parameters to calculate soil health score</p>
+    <h1>{% tr "Soil Analysis" %}</h1>
+    <p>{% tr "Enter your soil parameters to calculate soil health score" %}</p>
 </div>
 
 <div class="container">
@@ -13,44 +14,44 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header">
-                    <h4 class="mb-0"><i class="fas fa-flask"></i> Soil Test Form</h4>
+                    <h4 class="mb-0"><i class="fas fa-flask"></i> {% tr "Soil Test Form" %}</h4>
                 </div>
                 <div class="card-body">
                     <form method="POST">
                         {% csrf_token %}
                         
                         <div class="mb-3">
-                            <label for="id_soil_ph" class="form-label">Soil pH (0-14)</label>
+                            <label for="id_soil_ph" class="form-label">{% tr "Soil pH (0-14)" %}</label>
                             <input type="number" step="0.01" min="0" max="14" class="form-control" id="id_soil_ph" name="soil_ph" required>
-                            <small class="text-muted">Ideal range: 6.0 - 7.5</small>
+                            <small class="text-muted">{% tr "Ideal range: 6.0 - 7.5" %}</small>
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_nitrogen" class="form-label">Nitrogen (mg/kg)</label>
+                            <label for="id_nitrogen" class="form-label">{% tr "Nitrogen (mg/kg)" %}</label>
                             <input type="number" step="0.01" class="form-control" id="id_nitrogen" name="nitrogen" required>
-                            <small class="text-muted">Ideal range: 280 - 560</small>
+                            <small class="text-muted">{% tr "Ideal range: 280 - 560" %}</small>
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_phosphorus" class="form-label">Phosphorus (mg/kg)</label>
+                            <label for="id_phosphorus" class="form-label">{% tr "Phosphorus (mg/kg)" %}</label>
                             <input type="number" step="0.01" class="form-control" id="id_phosphorus" name="phosphorus" required>
-                            <small class="text-muted">Ideal range: 22 - 45</small>
+                            <small class="text-muted">{% tr "Ideal range: 22 - 45" %}</small>
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_potassium" class="form-label">Potassium (mg/kg)</label>
+                            <label for="id_potassium" class="form-label">{% tr "Potassium (mg/kg)" %}</label>
                             <input type="number" step="0.01" class="form-control" id="id_potassium" name="potassium" required>
-                            <small class="text-muted">Ideal range: 150 - 240</small>
+                            <small class="text-muted">{% tr "Ideal range: 150 - 240" %}</small>
                         </div>
 
                         <div class="mb-3">
-                            <label for="id_organic_carbon" class="form-label">Organic Carbon (%)</label>
+                            <label for="id_organic_carbon" class="form-label">{% tr "Organic Carbon (%)" %}</label>
                             <input type="number" step="0.01" class="form-control" id="id_organic_carbon" name="organic_carbon" required>
-                            <small class="text-muted">Ideal range: 0.5 - 1.0</small>
+                            <small class="text-muted">{% tr "Ideal range: 0.5 - 1.0" %}</small>
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-flask"></i> Analyze Soil
+                            <i class="fas fa-flask"></i> {% tr "Analyze Soil" %}
                         </button>
                     </form>
                 </div>
@@ -58,14 +59,14 @@
 
             <div class="card mt-4">
                 <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Information</h5>
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> {% tr "Information" %}</h5>
                 </div>
                 <div class="card-body">
-                    <p><strong>Soil pH:</strong> Measures acidity/alkalinity. Most crops prefer 6.0-7.5.</p>
-                    <p><strong>Nitrogen (N):</strong> Essential for leaf growth and protein production.</p>
-                    <p><strong>Phosphorus (P):</strong> Important for root development and flowering.</p>
-                    <p><strong>Potassium (K):</strong> Helps with fruit quality and disease resistance.</p>
-                    <p><strong>Organic Carbon:</strong> Indicates soil fertility and carbon content.</p>
+                    <p><strong>{% tr "Soil pH (0-14)" %}:</strong> {% tr "Measures acidity/alkalinity. Most crops prefer 6.0-7.5." %}</p>
+                    <p><strong>{% tr "Nitrogen (mg/kg)" %}:</strong> {% tr "Essential for leaf growth and protein production." %}</p>
+                    <p><strong>{% tr "Phosphorus (mg/kg)" %}:</strong> {% tr "Important for root development and flowering." %}</p>
+                    <p><strong>{% tr "Potassium (mg/kg)" %}:</strong> {% tr "Helps with fruit quality and disease resistance." %}</p>
+                    <p><strong>{% tr "Organic Carbon (%)" %}:</strong> {% tr "Indicates soil fertility and carbon content." %}</p>
                 </div>
             </div>
         </div>
